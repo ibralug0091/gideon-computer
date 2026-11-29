@@ -1,809 +1,797 @@
 
-
 <!DOCTYPE html>
-
 <html lang="en">
-
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>GIDEON | Waverider System</title>
+<meta name="theme-color" content="#06111d">
+<title>GIDEON | Waverider Computer</title>
 
 <style>
-
 :root {
-
-  --blue: #42d9ff;
-
-  --bright: #a4f1ff;
-
-  --dark: #030b16;
-
-  --panel: rgba(9, 30, 48, 0.82);
-
-  --line: rgba(66, 217, 255, 0.3);
-
+  --bg:#050d17;
+  --panel:#0a1927;
+  --panel2:#0d2232;
+  --cyan:#42dfff;
+  --blue:#168bbd;
+  --text:#d9f4ff;
+  --muted:#7596a9;
+  --line:rgba(66,223,255,.19);
+  --glow:0 0 22px rgba(66,223,255,.15);
 }
-
-* { box-sizing: border-box; }
-
+* {box-sizing:border-box}
 body {
-
-  margin: 0;
-
-  min-height: 100vh;
-
-  background:
-
-    radial-gradient(ellipse at center, #102d43 0%, #061321 48%, #020711 100%);
-
-  color: #d9f8ff;
-
-  font-family: "Courier New", monospace;
-
-  overflow-x: hidden;
-
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
 }
-
-body::before {
-
-  content: "";
-
-  position: fixed;
-
-  inset: 0;
-
-  pointer-events: none;
-
-  opacity: .12;
-
-  background: repeating-linear-gradient(
-
-    transparent 0px,
-
-    transparent 3px,
-
-    rgba(65, 210, 255, .15) 4px
-
-  );
-
+body:before {
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:.18;
+  background-image:
+    linear-gradient(rgba(66,223,255,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(66,223,255,.045) 1px,transparent 1px);
+  background-size:40px 40px;
 }
-
 header {
-
-  display: flex;
-
-  justify-content: space-between;
-
-  align-items: center;
-
-  padding: 20px 5%;
-
-  border-bottom: 1px solid var(--line);
-
-  background: rgba(2, 10, 20, .8);
-
+  height:65px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 22px;
+  border-bottom:1px solid var(--line);
+  background:rgba(5,13,23,.95);
+  position:sticky;
+  top:0;
+  z-index:5;
 }
-
-.logo {
-
-  color: var(--blue);
-
-  font-size: 27px;
-
-  letter-spacing: 9px;
-
-  font-weight: bold;
-
-  text-shadow: 0 0 15px var(--blue);
-
+.brand {
+  color:var(--cyan);
+  font-size:19px;
+  letter-spacing:5px;
+  font-weight:bold;
 }
-
-.clock {
-
-  color: var(--bright);
-
-  font-size: 14px;
-
-  text-align: right;
-
+.brand small {
+  display:block;
+  font-size:8px;
+  letter-spacing:3px;
+  color:var(--muted);
+  margin-top:4px;
 }
-
-.statusbar {
-
-  display: flex;
-
-  justify-content: center;
-
-  gap: 22px;
-
-  padding: 12px;
-
-  font-size: 11px;
-
-  letter-spacing: 2px;
-
-  color: #82eaff;
-
-  border-bottom: 1px solid var(--line);
-
+.header-right {
+  display:flex;
+  align-items:center;
+  gap:16px;
+  color:var(--muted);
+  font-size:11px;
 }
-
-.online {
-
-  color: #70ffbd;
-
+.live-dot {
+  display:inline-block;
+  width:7px;height:7px;
+  border-radius:50%;
+  background:#44f0c1;
+  box-shadow:0 0 10px #44f0c1;
+  margin-right:6px;
 }
-
-main {
-
-  width: 94%;
-
-  max-width: 1250px;
-
-  margin: 25px auto;
-
+.layout {
+  display:grid;
+  grid-template-columns:190px minmax(0,1fr);
+  min-height:calc(100vh - 65px);
 }
-
-.welcome {
-
-  text-align: center;
-
-  margin: 25px 0;
-
+nav {
+  padding:22px 12px;
+  border-right:1px solid var(--line);
+  background:rgba(7,19,30,.88);
 }
-
-.welcome h1 {
-
-  color: var(--blue);
-
-  letter-spacing: 7px;
-
-  font-size: clamp(24px, 5vw, 40px);
-
-  text-shadow: 0 0 20px rgba(66,217,255,.5);
-
+.nav-label {
+  color:#55788d;
+  font-size:9px;
+  letter-spacing:2px;
+  padding:10px 12px;
 }
-
-.welcome p {
-
-  color: #8baebb;
-
-  font-size: 13px;
-
+.nav-button {
+  width:100%;
+  text-align:left;
+  border:1px solid transparent;
+  background:transparent;
+  color:#91adbd;
+  padding:13px 12px;
+  margin:3px 0;
+  border-radius:5px;
+  font-size:12px;
+  letter-spacing:1px;
+  cursor:pointer;
 }
-
-.dashboard {
-
-  display: grid;
-
-  grid-template-columns: 1fr 1.5fr 1fr;
-
-  gap: 15px;
-
+.nav-button:hover,.nav-button.active {
+  color:var(--cyan);
+  border-color:var(--line);
+  background:rgba(66,223,255,.075);
+  box-shadow:var(--glow);
 }
-
+.nav-icon {
+  display:inline-block;
+  width:25px;
+  font-size:15px;
+}
+.nav-bottom {
+  margin-top:45px;
+  padding:12px;
+  color:var(--muted);
+  font-size:10px;
+  line-height:1.8;
+  border-top:1px solid var(--line);
+}
+main {padding:24px;min-width:0}
+.page {display:none;animation:fade .3s ease}
+.page.active {display:block}
+@keyframes fade {
+  from {opacity:0;transform:translateY(5px)}
+  to {opacity:1;transform:translateY(0)}
+}
+.page-heading {
+  font-size:19px;
+  letter-spacing:3px;
+  color:var(--cyan);
+  margin:0 0 5px;
+}
+.page-sub {
+  color:var(--muted);
+  font-size:10px;
+  letter-spacing:2px;
+  margin-bottom:22px;
+}
 .panel {
-
-  border: 1px solid var(--line);
-
-  background: var(--panel);
-
-  padding: 18px;
-
-  min-width: 0;
-
-  box-shadow: 0 0 20px rgba(0, 170, 255, .06);
-
+  border:1px solid var(--line);
+  background:linear-gradient(145deg,rgba(13,34,50,.91),rgba(6,17,29,.96));
+  border-radius:7px;
+  padding:17px;
+  box-shadow:var(--glow);
 }
-
-.panel h3 {
-
-  color: var(--blue);
-
-  font-size: 12px;
-
-  letter-spacing: 3px;
-
-  border-bottom: 1px solid var(--line);
-
-  padding-bottom: 12px;
-
+.panel-title {
+  color:var(--cyan);
+  font-size:10px;
+  letter-spacing:2px;
+  margin-bottom:15px;
 }
-
-.metric {
-
-  margin: 23px 0;
-
+.bridge-grid {
+  display:grid;
+  grid-template-columns:minmax(0,1.5fr) minmax(220px,.8fr);
+  gap:16px;
 }
-
-.metric-label {
-
-  font-size: 10px;
-
-  color: #83b9ca;
-
-  letter-spacing: 2px;
-
+.core-panel {
+  min-height:390px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  overflow:hidden;
 }
-
-.metric-value {
-
-  color: var(--bright);
-
-  font-size: 19px;
-
-  margin-top: 7px;
-
+.core-panel:before,.core-panel:after {
+  content:"";
+  position:absolute;
+  width:290px;height:290px;
+  border:1px solid rgba(66,223,255,.12);
+  border-radius:50%;
 }
-
-.orb-area {
-
-  min-height: 310px;
-
-  display: flex;
-
-  flex-direction: column;
-
-  justify-content: center;
-
-  align-items: center;
-
+.core-panel:after {
+  width:350px;height:350px;
 }
-
 .orb {
-
-  width: 170px;
-
-  height: 170px;
-
-  border: 2px solid var(--blue);
-
-  border-radius: 50%;
-
-  display: flex;
-
-  justify-content: center;
-
-  align-items: center;
-
-  position: relative;
-
-  box-shadow: 0 0 25px #087da9, inset 0 0 30px #087da955;
-
-  animation: pulse 3s infinite ease-in-out;
-
+  width:145px;height:145px;
+  border-radius:50%;
+  position:relative;
+  background:
+    radial-gradient(circle at 35% 30%,#d8ffff 0%,#5ceaff 8%,#1487bd 32%,#08243c 66%,#06111d 75%);
+  box-shadow:0 0 24px #16bde8,0 0 65px rgba(22,189,232,.4),inset 0 0 25px #8af5ff;
+  animation:pulse 4s ease-in-out infinite;
+  z-index:1;
 }
-
-.orb::before, .orb::after {
-
-  content: "";
-
-  position: absolute;
-
-  border: 1px solid var(--blue);
-
-  border-radius: 50%;
-
+.orb:before,.orb:after {
+  content:"";
+  position:absolute;
+  inset:-17px;
+  border:1px solid rgba(66,223,255,.65);
+  border-radius:50%;
+  animation:spin 12s linear infinite;
 }
-
-.orb::before {
-
-  inset: -13px;
-
-  border-left-color: transparent;
-
-  border-right-color: transparent;
-
-  animation: rotate 8s linear infinite;
-
+.orb:after {
+  inset:-30px;
+  border-color:rgba(66,223,255,.2);
+  animation-direction:reverse;
+  animation-duration:18s;
 }
-
-.orb::after {
-
-  inset: 15px;
-
-  border-top-color: transparent;
-
-  border-bottom-color: transparent;
-
-  animation: rotate 5s linear infinite reverse;
-
-}
-
-.orb span {
-
-  color: white;
-
-  font-size: 31px;
-
-  letter-spacing: 5px;
-
-  text-shadow: 0 0 15px var(--blue);
-
-}
-
 @keyframes pulse {
-
-  50% { box-shadow: 0 0 45px #14b9ed, inset 0 0 45px #087da988; }
-
+  0%,100% {transform:scale(1);filter:brightness(.9)}
+  50% {transform:scale(1.06);filter:brightness(1.3)}
 }
-
-@keyframes rotate {
-
-  to { transform: rotate(360deg); }
-
+@keyframes spin {to {transform:rotate(360deg)}}
+.core-name {
+  margin-top:38px;
+  font-size:19px;
+  letter-spacing:7px;
+  color:var(--cyan);
+  z-index:1;
 }
-
-.ai-status {
-
-  color: #72edff;
-
-  letter-spacing: 3px;
-
-  font-size: 11px;
-
-  margin-top: 32px;
-
+.core-status {
+  color:var(--muted);
+  font-size:10px;
+  letter-spacing:2px;
+  margin-top:10px;
+  z-index:1;
 }
-
-.system-button {
-
-  width: 100%;
-
-  padding: 12px 8px;
-
-  margin: 7px 0;
-
-  background: rgba(18, 75, 100, .25);
-
-  border: 1px solid var(--line);
-
-  color: #b9efff;
-
-  font-family: inherit;
-
-  letter-spacing: 1px;
-
-  font-size: 11px;
-
-  cursor: pointer;
-
+.status-list {display:grid;gap:12px}
+.status-row {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  font-size:11px;
+  padding-bottom:11px;
+  border-bottom:1px solid rgba(66,223,255,.1);
 }
-
-.system-button:active {
-
-  background: rgba(40, 170, 210, .4);
-
+.status-row span:first-child {color:var(--muted)}
+.status-value {color:#54e8c1}
+.cards {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+  margin-top:16px;
 }
-
-.console {
-
-  margin-top: 20px;
-
-  padding: 18px;
-
-  border: 1px solid var(--line);
-
-  background: rgba(2, 12, 23, .9);
-
+.metric {
+  font-size:22px;
+  color:var(--cyan);
+  margin:8px 0;
 }
-
-.console h3 {
-
-  color: var(--blue);
-
-  letter-spacing: 3px;
-
-  font-size: 12px;
-
+.metric-label {
+  color:var(--muted);
+  font-size:9px;
+  letter-spacing:2px;
 }
-
-#output {
-
-  height: 115px;
-
-  overflow-y: auto;
-
-  color: #9deaff;
-
-  font-size: 12px;
-
-  line-height: 1.7;
-
-  white-space: pre-wrap;
-
+.small-note {font-size:10px;color:var(--muted);line-height:1.7}
+.chat-panel {display:flex;flex-direction:column;min-height:65vh}
+.chat-history {
+  flex:1;
+  min-height:300px;
+  max-height:55vh;
+  overflow-y:auto;
+  padding:10px 4px;
 }
-
-.command-row {
-
-  display: flex;
-
-  gap: 8px;
-
+.message {
+  margin:12px 0;
+  padding:13px;
+  border-left:2px solid var(--cyan);
+  background:rgba(66,223,255,.055);
+  border-radius:3px;
+  line-height:1.6;
+  font-size:13px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
 }
-
-input {
-
-  flex: 1;
-
-  min-width: 0;
-
-  padding: 13px;
-
-  background: #061522;
-
-  border: 1px solid var(--line);
-
-  color: white;
-
-  font-family: inherit;
-
-  outline: none;
-
+.message.user {
+  border-left-color:#a18aff;
+  background:rgba(161,138,255,.07);
 }
-
-input:focus {
-
-  border-color: var(--blue);
-
+.message-label {
+  display:block;
+  color:var(--cyan);
+  font-size:9px;
+  letter-spacing:2px;
+  margin-bottom:6px;
 }
-
-.command-row button {
-
-  padding: 12px 17px;
-
-  background: #0b5977;
-
-  border: 1px solid var(--blue);
-
-  color: white;
-
-  font-family: inherit;
-
-  cursor: pointer;
-
+.message.user .message-label {color:#b5a6ff}
+.chat-controls {
+  display:flex;
+  gap:8px;
+  border-top:1px solid var(--line);
+  padding-top:14px;
 }
-
-footer {
-
-  text-align: center;
-
-  color: #47778b;
-
-  font-size: 10px;
-
-  letter-spacing: 2px;
-
-  padding: 30px 10px;
-
+input,textarea,select {
+  width:100%;
+  color:var(--text);
+  background:#061522;
+  border:1px solid var(--line);
+  border-radius:4px;
+  padding:13px;
+  outline:none;
+  font:inherit;
+  font-size:13px;
 }
-
-@media(max-width: 750px) {
-
-  .dashboard {
-
-    grid-template-columns: 1fr;
-
+input:focus,textarea:focus {border-color:var(--cyan)}
+button.action {
+  color:var(--cyan);
+  border:1px solid var(--line);
+  background:rgba(66,223,255,.07);
+  padding:11px 16px;
+  border-radius:4px;
+  cursor:pointer;
+  font-size:10px;
+  letter-spacing:1px;
+}
+button.action:hover {background:rgba(66,223,255,.17)}
+button:disabled {opacity:.45;cursor:wait}
+.section-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:15px;
+}
+.big-number {font-size:28px;color:var(--cyan);margin:10px 0}
+.bar {
+  height:5px;
+  background:#142c3b;
+  margin:12px 0;
+  border-radius:5px;
+  overflow:hidden;
+}
+.bar span {
+  display:block;height:100%;
+  background:var(--cyan);
+  box-shadow:0 0 10px var(--cyan);
+}
+.archive-entry {
+  border-bottom:1px solid var(--line);
+  padding:12px 0;
+  font-size:12px;
+  line-height:1.5;
+}
+.footer {
+  margin-top:24px;
+  padding-top:13px;
+  border-top:1px solid var(--line);
+  color:#4e7185;
+  font-size:9px;
+  letter-spacing:2px;
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+}
+@media(max-width:700px) {
+  .layout {grid-template-columns:1fr}
+  nav {
+    display:flex;
+    overflow-x:auto;
+    padding:8px;
+    border-right:0;
+    border-bottom:1px solid var(--line);
+    gap:4px;
   }
-
-  .orb-area { min-height: 260px; }
-
-  .statusbar { flex-wrap: wrap; gap: 10px; }
-
-  header { padding: 15px; }
-
-  .logo { font-size: 21px; letter-spacing: 5px; }
-
+  .nav-label,.nav-bottom {display:none}
+  .nav-button {
+    min-width:max-content;
+    width:auto;
+    padding:11px 12px;
+    font-size:10px;
+  }
+  .nav-icon {width:auto;margin-right:5px}
+  main {padding:15px}
+  .bridge-grid,.section-grid {grid-template-columns:1fr}
+  .cards {grid-template-columns:1fr 1fr}
+  .core-panel {min-height:320px}
+  .header-right {font-size:9px;gap:7px}
+  .brand {font-size:16px}
+  .chat-controls {flex-wrap:wrap}
+  .chat-controls input {min-width:100%}
+  .chat-controls button {flex:1}
 }
-
 </style>
-
 </head>
 
 <body>
-
 <header>
-
-  <div class="logo">GIDEON</div>
-
-  <div class="clock">
-
-    <div id="clock">INITIALIZING</div>
-
-    <div>WAVERIDER COMPUTER SYSTEM</div>
-
+  <div class="brand">
+    GIDEON
+    <small>WAVERIDER // SHIP COMPUTER</small>
   </div>
-
+  <div class="header-right">
+    <span><i class="live-dot"></i>COMPUTER ONLINE</span>
+    <span id="clock">--:--:--</span>
+  </div>
 </header>
 
-<div class="statusbar">
+<div class="layout">
+<nav>
+  <div class="nav-label">SHIP INTERFACE</div>
+  <button class="nav-button active" data-page="bridge"><span class="nav-icon">⌂</span>BRIDGE</button>
+  <button class="nav-button" data-page="gideon"><span class="nav-icon">◉</span>GIDEON</button>
+  <button class="nav-button" data-page="navigation"><span class="nav-icon">⌖</span>NAVIGATION</button>
+  <button class="nav-button" data-page="diagnostics"><span class="nav-icon">⌁</span>DIAGNOSTICS</button>
+  <button class="nav-button" data-page="archives"><span class="nav-icon">▤</span>ARCHIVES</button>
+  <button class="nav-button" data-page="configuration"><span class="nav-icon">⚙</span>CONFIGURATION</button>
 
-  <span class="online">● SYSTEM ONLINE</span>
-
-  <span>AI CORE: ACTIVE</span>
-
-  <span>SECURITY: ENABLED</span>
-
-</div>
+  <div class="nav-bottom">
+    WVR COMPUTER SYSTEM<br>
+    AI CORE: GIDEON<br>
+    INTERFACE VERSION: 2.0
+  </div>
+</nav>
 
 <main>
 
-<section class="welcome">
+<section class="page active" id="bridge">
+  <h1 class="page-heading">MAIN BRIDGE</h1>
+  <div class="page-sub">WAVERIDER CENTRAL COMPUTER // COMMAND DECK</div>
 
-  <h1>WELCOME ABOARD</h1>
+  <div class="bridge-grid">
+    <div class="panel core-panel">
+      <div class="orb"></div>
+      <div class="core-name">GIDEON</div>
+      <div class="core-status" id="bridgeStatus">AI CORE STANDBY</div>
+    </div>
 
-  <p>GOOD EVENING, CAPTAIN. HOW MAY I ASSIST YOU?</p>
+    <div class="panel">
+      <div class="panel-title">SYSTEM OVERVIEW</div>
+      <div class="status-list">
+        <div class="status-row"><span>AI CORE</span><span class="status-value">ONLINE</span></div>
+        <div class="status-row"><span>COMPUTER</span><span class="status-value">ACTIVE</span></div>
+        <div class="status-row"><span>COMMUNICATIONS</span><span class="status-value" id="commStatus">READY</span></div>
+        <div class="status-row"><span>MEMORY</span><span class="status-value">LOCAL</span></div>
+        <div class="status-row"><span>NAVIGATION</span><span class="status-value">STANDBY</span></div>
+        <div class="status-row"><span>SECURITY</span><span class="status-value">ACTIVE</span></div>
+      </div>
+    </div>
+  </div>
 
+  <div class="cards">
+    <div class="panel">
+      <div class="metric-label">LOCAL TIME</div>
+      <div class="metric" id="timeMetric">--:--</div>
+      <div class="small-note">LOCAL DEVICE CLOCK</div>
+    </div>
+    <div class="panel">
+      <div class="metric-label">AI CONNECTION</div>
+      <div class="metric" style="font-size:17px">GEMINI</div>
+      <div class="small-note">CLOUD AI LINK</div>
+    </div>
+    <div class="panel">
+      <div class="metric-label">INTERFACE</div>
+      <div class="metric">2.0</div>
+      <div class="small-note">WAVERIDER EDITION</div>
+    </div>
+  </div>
 </section>
 
-<section class="dashboard">
-
-<div class="panel">
-
-  <h3>SHIP DIAGNOSTICS</h3>
-
-  <div class="metric">
-
-    <div class="metric-label">CORE SYSTEM</div>
-
-    <div class="metric-value">OPERATIONAL</div>
-
+<section class="page" id="gideon">
+  <h1 class="page-heading">GIDEON INTERFACE</h1>
+  <div class="page-sub">PERSONAL AI COMMUNICATIONS TERMINAL</div>
+  <div class="panel chat-panel">
+    <div class="panel-title">SECURE COMMUNICATION CHANNEL</div>
+    <div class="chat-history" id="chatHistory">
+      <div class="message">
+        <span class="message-label">GIDEON // SYSTEM</span>
+        Communications terminal ready. How may I assist you, Captain?
+      </div>
+    </div>
+    <div class="chat-controls">
+      <input id="messageInput" placeholder="Enter message for Gideon..." autocomplete="off">
+      <button class="action" id="sendButton">SEND ↗</button>
+      <button class="action" id="voiceButton">VOICE</button>
+    </div>
+    <div class="small-note" id="chatStatus">COMMUNICATION CHANNEL READY</div>
   </div>
-
-  <div class="metric">
-
-    <div class="metric-label">POWER LEVEL</div>
-
-    <div class="metric-value">100%</div>
-
-  </div>
-
-  <div class="metric">
-
-    <div class="metric-label">NAVIGATION</div>
-
-    <div class="metric-value">STANDBY</div>
-
-  </div>
-
-  <div class="metric">
-
-    <div class="metric-label">SECURITY</div>
-
-    <div class="metric-value">ACTIVE</div>
-
-  </div>
-
-</div>
-
-<div class="panel orb-area">
-
-  <div class="orb"><span>AI</span></div>
-
-  <div class="ai-status" id="aiStatus">GIDEON ONLINE</div>
-
-</div>
-
-<div class="panel">
-
-  <h3>COMPUTER SYSTEMS</h3>
-
-  <button class="system-button" onclick="system('Navigation')">NAVIGATION</button>
-
-  <button class="system-button" onclick="system('Diagnostics')">DIAGNOSTICS</button>
-
-  <button class="system-button" onclick="system('Security')">SECURITY</button>
-
-  <button class="system-button" onclick="system('Memory')">MEMORY BANK</button>
-
-  <button class="system-button" onclick="system('Communications')">COMMUNICATIONS</button>
-
-  <button class="system-button" onclick="system('Main computer')">MAIN COMPUTER</button>
-
-</div>
-
 </section>
 
-<section class="console">
-
-  <h3>GIDEON COMMAND CONSOLE</h3>
-
-  <div id="output">GIDEON: Good evening, Captain. All simulated systems are ready.
-
-GIDEON: Awaiting your instructions.</div>
-
-  <div class="command-row">
-
-    <input id="command" placeholder="Enter a command, Captain..."
-
-    onkeydown="if(event.key==='Enter')sendCommand()">
-
-    <button onclick="sendCommand()">SEND</button>
-
+<section class="page" id="navigation">
+  <h1 class="page-heading">NAVIGATION</h1>
+  <div class="page-sub">SPATIAL AND TEMPORAL NAVIGATION SYSTEMS</div>
+  <div class="section-grid">
+    <div class="panel">
+      <div class="panel-title">NAVIGATION CORE</div>
+      <div class="big-number">STANDBY</div>
+      <div class="small-note">No real spacecraft navigation hardware is connected. This is a simulated Waverider control panel.</div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">TEMPORAL COORDINATES</div>
+      <div class="big-number">T+00:00</div>
+      <div class="small-note">TEMPORAL DRIVE: SIMULATION ONLY</div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">DESTINATION INPUT</div>
+      <input id="destination" placeholder="Enter a destination...">
+      <button class="action" style="margin-top:12px" onclick="setDestination()">SET DESTINATION</button>
+      <div class="small-note" id="destinationStatus" style="margin-top:12px">AWAITING INPUT</div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">NAVIGATION SYSTEMS</div>
+      <div class="status-list">
+        <div class="status-row"><span>STAR CHARTS</span><span class="status-value">SIMULATED</span></div>
+        <div class="status-row"><span>TEMPORAL DRIVE</span><span class="status-value">STANDBY</span></div>
+        <div class="status-row"><span>COORDINATE LOCK</span><span class="status-value">OFFLINE</span></div>
+      </div>
+    </div>
   </div>
-
-  <button class="system-button" onclick="speakLast()">REPEAT LAST RESPONSE</button>
-
 </section>
+
+<section class="page" id="diagnostics">
+  <h1 class="page-heading">SYSTEM DIAGNOSTICS</h1>
+  <div class="page-sub">COMPUTER HEALTH AND CONNECTION MONITORING</div>
+  <div class="section-grid">
+    <div class="panel">
+      <div class="panel-title">GIDEON AI CONNECTION</div>
+      <div class="big-number" id="diagnosticConnection">NOT TESTED</div>
+      <div class="small-note">Checks the connection to the Cloudflare AI gateway.</div>
+      <button class="action" style="margin-top:15px" id="testButton">TEST CONNECTION</button>
+    </div>
+    <div class="panel">
+      <div class="panel-title">INTERFACE STATUS</div>
+      <div class="status-list">
+        <div class="status-row"><span>DISPLAY</span><span class="status-value">ACTIVE</span></div>
+        <div class="status-row"><span>LOCAL STORAGE</span><span class="status-value" id="storageStatus">CHECKING</span></div>
+        <div class="status-row"><span>VOICE ENGINE</span><span class="status-value" id="voiceStatus">CHECKING</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="archives">
+  <h1 class="page-heading">COMPUTER ARCHIVES</h1>
+  <div class="page-sub">LOCAL CONVERSATION RECORDS</div>
+  <div class="panel">
+    <div class="panel-title">RECENT CONVERSATION</div>
+    <div id="archiveContent" class="small-note">No archived messages.</div>
+    <button class="action" style="margin-top:18px" id="clearHistory">CLEAR LOCAL HISTORY</button>
+    <div class="small-note" style="margin-top:12px">Clearing history removes the saved conversation from this browser on this device.</div>
+  </div>
+</section>
+
+<section class="page" id="configuration">
+  <h1 class="page-heading">CONFIGURATION</h1>
+  <div class="page-sub">COMPUTER PREFERENCES</div>
+  <div class="section-grid">
+    <div class="panel">
+      <div class="panel-title">VOICE OUTPUT</div>
+      <div class="small-note">Enable or disable spoken responses from Gideon.</div>
+      <button class="action" style="margin-top:15px" id="toggleVoice">VOICE: ON</button>
+    </div>
+    <div class="panel">
+      <div class="panel-title">COMPUTER INFORMATION</div>
+      <div class="status-list">
+        <div class="status-row"><span>COMPUTER</span><span>GIDEON</span></div>
+        <div class="status-row"><span>INTERFACE</span><span>VERSION 2.0</span></div>
+        <div class="status-row"><span>AI PROVIDER</span><span>GEMINI</span></div>
+        <div class="status-row"><span>GATEWAY</span><span>CLOUDFLARE</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="footer">
+  <span>WAVERIDER COMPUTER SYSTEM</span>
+  <span>GIDEON AI // ONLINE</span>
+</div>
 
 </main>
-
-<footer>
-
-GIDEON ARTIFICIAL INTELLIGENCE SYSTEM • VERSION 1.0
-
-</footer>
-
+</div>
 
 <script>
-const output = document.getElementById("output");
-const field = document.getElementById("command");
-const aiStatus = document.getElementById("aiStatus");
-
-const GIDEON_API = "https://gideon-ai.ibralug0091.workers.dev/";
-
+const WORKER_URL = "https://gideon-ai.ibralug0091.workers.dev/";
 const HISTORY_KEY = "gideonChatHistoryV1";
 
-let lastResponse = "";
 let conversation = [];
+let voiceEnabled = true;
+let busy = false;
 
 try {
-  conversation = JSON.parse(
-    localStorage.getItem(HISTORY_KEY) || "[]"
-  );
-
+  conversation = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
   if (!Array.isArray(conversation)) conversation = [];
 } catch {
   conversation = [];
 }
 
-function saveHistory() {
+function saveConversation() {
   try {
-    conversation = conversation.slice(-20);
-    localStorage.setItem(
-      HISTORY_KEY,
-      JSON.stringify(conversation)
-    );
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(conversation));
   } catch (error) {
-    console.warn("Conversation could not be saved.");
+    console.warn("Could not save conversation:", error);
   }
-}
-
-function appendLine(label, message) {
-  output.textContent += "\n" + label + ": " + message;
-  output.scrollTop = output.scrollHeight;
 }
 
 function updateClock() {
-  document.getElementById("clock").textContent =
-    new Date().toLocaleString();
+  const now = new Date();
+  const time = now.toLocaleTimeString();
+  document.getElementById("clock").textContent = time;
+  document.getElementById("timeMetric").textContent =
+    now.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
 }
-
-setInterval(updateClock, 1000);
 updateClock();
+setInterval(updateClock, 1000);
 
-function respond(message) {
-  lastResponse = message;
-  appendLine("GIDEON", message);
-  speak(message);
-}
-
-function speak(message) {
-  if (!("speechSynthesis" in window)) return;
-
-  window.speechSynthesis.cancel();
-
-  const speech = new SpeechSynthesisUtterance(message);
-  speech.rate = 0.95;
-  speech.pitch = 0.85;
-
-  window.speechSynthesis.speak(speech);
-}
-
-function speakLast() {
-  if (lastResponse) speak(lastResponse);
-}
-
-async function sendMessage(message) {
-  if (!message.trim()) return;
-
-  appendLine("CAPTAIN", message);
-
-  conversation.push({
-    role: "user",
-    text: message
+document.querySelectorAll(".nav-button").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".nav-button").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    button.classList.add("active");
+    document.getElementById(button.dataset.page).classList.add("active");
+    if (button.dataset.page === "archives") renderArchives();
+    if (button.dataset.page === "gideon") renderChat();
   });
+});
 
-  saveHistory();
+function addMessage(role, text) {
+  const history = document.getElementById("chatHistory");
+  const item = document.createElement("div");
+  item.className = "message" + (role === "user" ? " user" : "");
+  const label = document.createElement("span");
+  label.className = "message-label";
+  label.textContent = role === "user" ? "CAPTAIN" : "GIDEON";
+  const content = document.createElement("div");
+  content.textContent = text;
+  item.appendChild(label);
+  item.appendChild(content);
+  history.appendChild(item);
+  history.scrollTop = history.scrollHeight;
+}
 
-  aiStatus.textContent = "ESTABLISHING CONNECTION...";
+function renderChat() {
+  const history = document.getElementById("chatHistory");
+  history.innerHTML = "";
+  if (!conversation.length) {
+    addMessage("model", "Communications terminal ready. How may I assist you, Captain?");
+    return;
+  }
+  conversation.forEach(message => addMessage(message.role === "user" ? "user" : "model", message.text));
+}
 
-  const sendButton = document.querySelector(".command-row button");
-  sendButton.disabled = true;
+function setStatus(text) {
+  document.getElementById("chatStatus").textContent = text;
+  document.getElementById("bridgeStatus").textContent = text;
+}
+
+function speak(text) {
+  if (!voiceEnabled || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.rate = 0.96;
+  utterance.pitch = 0.95;
+  window.speechSynthesis.speak(utterance);
+}
+
+async function sendMessage() {
+  if (busy) return;
+  const input = document.getElementById("messageInput");
+  const message = input.value.trim();
+  if (!message) return;
+
+  input.value = "";
+  conversation.push({role:"user",text:message});
+  saveConversation();
+  addMessage("user", message);
+
+  busy = true;
+  document.getElementById("sendButton").disabled = true;
+  document.getElementById("commStatus").textContent = "TRANSMITTING";
+  setStatus("ESTABLISHING CONNECTION...");
 
   try {
-    const response = await fetch(GIDEON_API, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        messages: conversation
-      })
+    const response = await fetch(WORKER_URL, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({messages:conversation.slice(-20)})
     });
 
-    const data = await response.json();
+    const raw = await response.text();
+    let data;
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      throw new Error("The AI gateway returned an unreadable response. Please try again.");
+    }
 
     if (!response.ok) {
-      throw new Error(data.error || "Connection failed.");
+      throw new Error(data.error || "AI connection failed (HTTP " + response.status + ").");
     }
+    if (!data.reply) throw new Error("Gideon returned an empty response.");
 
-    if (!data.reply) {
-      throw new Error("Gideon returned an empty response.");
-    }
-
-    conversation.push({
-      role: "model",
-      text: data.reply
-    });
-
-    saveHistory();
-
-    aiStatus.textContent = "GIDEON ONLINE";
-
-    respond(data.reply);
-
+    conversation.push({role:"model",text:data.reply});
+    saveConversation();
+    addMessage("model", data.reply);
+    speak(data.reply);
+    setStatus("AI CORE ONLINE");
+    document.getElementById("commStatus").textContent = "CONNECTED";
   } catch (error) {
-    aiStatus.textContent = "CONNECTION INTERRUPTED";
-
-  respond("Diagnostic: " + error.message);
-
-    console.error("Gideon connection error:", error);
-
+    addMessage("model", "I'm having difficulty establishing a connection, Captain. " + error.message);
+    setStatus("CONNECTION INTERRUPTED");
+    document.getElementById("commStatus").textContent = "INTERRUPTED";
   } finally {
-    sendButton.disabled = false;
-    field.focus();
+    busy = false;
+    document.getElementById("sendButton").disabled = false;
+    input.focus();
   }
 }
 
-function sendCommand() {
-  const message = field.value.trim();
+document.getElementById("sendButton").addEventListener("click", sendMessage);
+document.getElementById("messageInput").addEventListener("keydown", event => {
+  if (event.key === "Enter") sendMessage();
+});
 
-  if (!message) return;
+document.getElementById("voiceButton").addEventListener("click", () => {
+  const input = document.getElementById("messageInput");
+  if (!("webkitSpeechRecognition" in window || "SpeechRecognition" in window)) {
+    setStatus("VOICE INPUT NOT SUPPORTED BY THIS BROWSER");
+    return;
+  }
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const recognition = new Recognition();
+  recognition.lang = "en-US";
+  recognition.onresult = event => {
+    input.value = event.results[0][0].transcript;
+    sendMessage();
+  };
+  recognition.onerror = () => setStatus("VOICE INPUT INTERRUPTED");
+  recognition.start();
+  setStatus("LISTENING...");
+});
 
-  field.value = "";
-  sendMessage(message);
+document.getElementById("testButton").addEventListener("click", async () => {
+  const result = document.getElementById("diagnosticConnection");
+  result.textContent = "TESTING...";
+  try {
+    const response = await fetch(WORKER_URL, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({messages:[{role:"user",text:"Reply with the single word ONLINE."}]})
+    });
+    const raw = await response.text();
+    let data;
+    try { data = JSON.parse(raw); }
+    catch { throw new Error("Invalid response"); }
+    if (!response.ok || !data.reply) throw new Error("Gateway error");
+    result.textContent = "CONNECTED";
+  } catch {
+    result.textContent = "UNAVAILABLE";
+  }
+});
+
+function setDestination() {
+  const value = document.getElementById("destination").value.trim();
+  document.getElementById("destinationStatus").textContent =
+    value ? "SIMULATED DESTINATION SET: " + value : "PLEASE ENTER A DESTINATION";
 }
 
-function system(name) {
-  sendMessage(
-    "Gideon, let's look at the " + name +
-    " system. Explain its current capabilities and what we could do with it."
-  );
-}
-
-// Restore previous conversations on this device.
-if (conversation.length > 0) {
-  output.textContent = "";
-
-  conversation.forEach(message => {
-    appendLine(
-      message.role === "user" ? "CAPTAIN" : "GIDEON",
-      message.text
-    );
-
-    if (message.role === "model") {
-      lastResponse = message.text;
-    }
+function renderArchives() {
+  const container = document.getElementById("archiveContent");
+  container.innerHTML = "";
+  if (!conversation.length) {
+    container.textContent = "No archived messages.";
+    return;
+  }
+  conversation.slice(-30).forEach(message => {
+    const entry = document.createElement("div");
+    entry.className = "archive-entry";
+    const label = document.createElement("strong");
+    label.style.color = message.role === "user" ? "#b5a6ff" : "#42dfff";
+    label.textContent = message.role === "user" ? "CAPTAIN // " : "GIDEON // ";
+    entry.appendChild(label);
+    entry.appendChild(document.createTextNode(message.text));
+    container.appendChild(entry);
   });
 }
+
+document.getElementById("clearHistory").addEventListener("click", () => {
+  if (!confirm("Clear the saved conversation on this device?")) return;
+  conversation = [];
+  saveConversation();
+  renderArchives();
+  renderChat();
+});
+
+document.getElementById("toggleVoice").addEventListener("click", event => {
+  voiceEnabled = !voiceEnabled;
+  event.target.textContent = "VOICE: " + (voiceEnabled ? "ON" : "OFF");
+  if (!voiceEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+});
+
+document.getElementById("storageStatus").textContent =
+  (() => { try { localStorage.setItem("_test","1"); localStorage.removeItem("_test"); return "AVAILABLE"; } catch { return "UNAVAILABLE"; } })();
+
+document.getElementById("voiceStatus").textContent =
+  "speechSynthesis" in window ? "AVAILABLE" : "UNAVAILABLE";
+
+renderChat();
 </script>
-
-
 </body>
-
 </html>
