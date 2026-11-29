@@ -760,10 +760,7 @@ async function sendMessage(message) {
   } catch (error) {
     aiStatus.textContent = "CONNECTION INTERRUPTED";
 
-    respond(
-      "I'm having difficulty establishing a connection, Captain. " +
-      "Please try again in a moment."
-    );
+respond("Diagnostic: " + error.message);
 
     console.error("Gideon connection error:", error);
 
