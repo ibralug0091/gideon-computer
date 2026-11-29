@@ -638,131 +638,174 @@ GIDEON ARTIFICIAL INTELLIGENCE SYSTEM • VERSION 1.0
 
 </footer>
 
-<script>
 
+<script>
 const output = document.getElementById("output");
+const field = document.getElementById("command");
+const aiStatus = document.getElementById("aiStatus");
+
+const GIDEON_API = "https://gideon-ai.ibralug0091.workers.dev/";
+
+const HISTORY_KEY = "gideonChatHistoryV1";
 
 let lastResponse = "";
+let conversation = [];
+
+try {
+  conversation = JSON.parse(
+    localStorage.getItem(HISTORY_KEY) || "[]"
+  );
+
+  if (!Array.isArray(conversation)) conversation = [];
+} catch {
+  conversation = [];
+}
+
+function saveHistory() {
+  try {
+    conversation = conversation.slice(-20);
+    localStorage.setItem(
+      HISTORY_KEY,
+      JSON.stringify(conversation)
+    );
+  } catch (error) {
+    console.warn("Conversation could not be saved.");
+  }
+}
+
+function appendLine(label, message) {
+  output.textContent += "\n" + label + ": " + message;
+  output.scrollTop = output.scrollHeight;
+}
 
 function updateClock() {
-
   document.getElementById("clock").textContent =
-
     new Date().toLocaleString();
-
 }
 
 setInterval(updateClock, 1000);
-
 updateClock();
 
 function respond(message) {
-
   lastResponse = message;
-
-  output.textContent += "\nGIDEON: " + message;
-
-  output.scrollTop = output.scrollHeight;
-
+  appendLine("GIDEON", message);
   speak(message);
-
 }
 
 function speak(message) {
-
   if (!("speechSynthesis" in window)) return;
 
   window.speechSynthesis.cancel();
 
   const speech = new SpeechSynthesisUtterance(message);
-
   speech.rate = 0.95;
-
   speech.pitch = 0.85;
 
   window.speechSynthesis.speak(speech);
-
 }
 
 function speakLast() {
-
   if (lastResponse) speak(lastResponse);
-
 }
 
-function system(name) {
+async function sendMessage(message) {
+  if (!message.trim()) return;
 
-  document.getElementById("aiStatus").textContent =
+  appendLine("CAPTAIN", message);
 
-    name.toUpperCase() + " SELECTED";
+  conversation.push({
+    role: "user",
+    text: message
+  });
 
-  respond(name + " system selected, Captain. This module is currently a demonstration.");
+  saveHistory();
 
+  aiStatus.textContent = "ESTABLISHING CONNECTION...";
+
+  const sendButton = document.querySelector(".command-row button");
+  sendButton.disabled = true;
+
+  try {
+    const response = await fetch(GIDEON_API, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        messages: conversation
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Connection failed.");
+    }
+
+    if (!data.reply) {
+      throw new Error("Gideon returned an empty response.");
+    }
+
+    conversation.push({
+      role: "model",
+      text: data.reply
+    });
+
+    saveHistory();
+
+    aiStatus.textContent = "GIDEON ONLINE";
+
+    respond(data.reply);
+
+  } catch (error) {
+    aiStatus.textContent = "CONNECTION INTERRUPTED";
+
+    respond(
+      "I'm having difficulty establishing a connection, Captain. " +
+      "Please try again in a moment."
+    );
+
+    console.error("Gideon connection error:", error);
+
+  } finally {
+    sendButton.disabled = false;
+    field.focus();
+  }
 }
 
 function sendCommand() {
+  const message = field.value.trim();
 
-  const field = document.getElementById("command");
-
-  const command = field.value.trim().toLowerCase();
-
-  if (!command) return;
-
-  output.textContent += "\nCAPTAIN: " + field.value;
+  if (!message) return;
 
   field.value = "";
-
-  if (command.includes("hello") || command.includes("hi")) {
-
-    respond("Hello, Captain. It is good to hear from you.");
-
-  }
-
-  else if (command.includes("status")) {
-
-    respond("All simulated systems are operational. AI core is online.");
-
-  }
-
-  else if (command.includes("time")) {
-
-    respond("The current time is " + new Date().toLocaleTimeString());
-
-  }
-
-  else if (command.includes("diagnostic")) {
-
-    respond("Running simulated diagnostics. Core systems are operational.");
-
-  }
-
-  else if (command.includes("who are you")) {
-
-    respond("I am Gideon, your onboard artificial intelligence.");
-
-  }
-
-  else if (command.includes("thank")) {
-
-    respond("You're most welcome, Captain.");
-
-  }
-
-  else if (command.includes("help")) {
-
-    respond("Available commands include: hello, status, time, diagnostics, who are you, and thank you.");
-
-  }
-
-  else {
-
-    respond("I have received your command, Captain. My advanced AI connection has not yet been installed.");
-
-  }
-
+  sendMessage(message);
 }
 
+function system(name) {
+  sendMessage(
+    "Gideon, let's look at the " + name +
+    " system. Explain its current capabilities and what we could do with it."
+  );
+}
+
+// Restore previous conversations on this device.
+if (conversation.length > 0) {
+  output.textContent = "";
+
+  conversation.forEach(message => {
+    appendLine(
+      message.role === "user" ? "CAPTAIN" : "GIDEON",
+      message.text
+    );
+
+    if (message.role === "model") {
+      lastResponse = message.text;
+    }
+  });
+}
 </script>
+
 
 </body>
 
